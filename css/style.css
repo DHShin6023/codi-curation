@@ -118,27 +118,32 @@ input[type=number] { width:100%; min-height:48px; padding:0 12px; margin-top:4px
 @media (max-width:1150px) { #tabs { padding:10px 14px 0; gap:0; } #tabs button { padding:0 6px; font-size:15px; } }
 @media (max-width:1000px) { #cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:760px) {
-  .room { grid-template-columns:minmax(0,1fr); grid-template-rows:44dvh minmax(0,1fr); }
-  .closet { overflow-y:auto; }  /* 분류 줄은 함께 스크롤되고 탭과 하단 바만 고정 */
+  .room { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) max(40dvh,270px); }  /* 전신상 6 : 옷장 4 */
+  .closet { overflow-y:auto; flex-flow:row wrap; align-content:flex-start; }
+  #tabs, #leaves, #grid, .bar { width:100%; }
+  #tabs { order:1; } #closets { order:2; } #subs { order:3; flex:1 1 0; } #leaves { order:4; } #grid { order:5; } .bar { order:6; }  /* 분류 줄은 함께 스크롤되고 탭과 하단 바만 고정 */
   #tabs { position:sticky; top:0; z-index:2; background:#fff; }
-  .stage { padding:10px 14px 8px; }
-  #views { display:grid; grid-template-columns:1fr 1fr; right:14px; }
+  .stage { padding:8px 12px 6px; }
+  .stage header .pill { min-height:38px; font-size:13px; }
+  #figure { margin-top:-6px; }
+  #views { right:10px; } #views button { padding:0 8px; font-size:13px; }
   .tools { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; }
-  .tools button { flex:none; }
+  .tools button { flex:none; min-height:40px; font-size:13px; }
   #tabs { flex-wrap:nowrap; overflow-x:auto; padding:2px 8px 0; flex:none; }
   #tabs button { flex:none; padding:0 10px; }
-  #subs { flex-wrap:nowrap; overflow-x:auto; padding:8px 12px 0; }
+  #subs { flex-wrap:nowrap; overflow-x:auto; padding:6px 12px 0 0; }
   #subs button { flex:none; }
-  #closets { padding:4px 18px 0; } #closets button { font-size:16px; min-height:40px; }
+  #closets { padding:6px 12px 0 14px; gap:10px; } #closets button { font-size:14px; min-height:38px; }
   #leaves { flex-wrap:nowrap; overflow-x:auto; padding:2px 14px 0; } #leaves button { flex:none; min-height:40px; }
-  #grid { flex:1 0 auto; overflow:visible; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; padding:12px 12px 18px; }
+  #grid { flex:none; min-height:150px; overflow:visible; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; padding:8px 12px 14px; }
   .item b { font-size:13px; }
-  .bar { position:sticky; bottom:0; z-index:2; background:#fff; gap:8px; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
-  #finish { padding:0 14px; font-size:15px; }
+  .bar { position:sticky; bottom:0; z-index:2; background:#fff; gap:8px; padding:6px 12px calc(6px + env(safe-area-inset-bottom)); }
+  #finish { padding:0 14px; font-size:15px; min-height:44px; }
   #ideas { padding:36px 14px; }
   #cards { gap:22px 10px; }
   .card h3 { font-size:17px; }
   .card p { font-size:15px; }
   #looks-wrap { padding:32px 14px; }
 }
+@media (max-width:760px) and (max-height:620px) { #views { display:grid; grid-template-columns:1fr 1fr; } #views button { padding:0 5px; min-height:40px; } }  /* 작은 폰: 방향 버튼 두 줄 */
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }

@@ -1,5 +1,6 @@
 (function () {
   const { COLORS, SLOTS, slotName, TREE, ITEMS, BY, place, fits } = Items, $ = id => document.getElementById(id);
+  const small = matchMedia('(max-width:760px)');
   const KEY = 'codi-curation-v1', CARD_VB = '50 40 300 850';
   const HAIRS = [['short', '숏컷'], ['bob', '단발'], ['long', '긴머리'], ['tied', '묶음'], ['curly', '곱슬'], ['none', '없음']];
   const PRESETS = [
@@ -69,7 +70,9 @@
   }
   function render() {
     const f = document.activeElement && document.activeElement.id, o = st.outfit, b = st.body;
-    $('figure').innerHTML = Draw.figure(b, o, { ruler: true, tucked: st.tucked, closed: st.closed, view });
+    // 휴대폰에서는 머리 위 빈 공간을 줄여 전신상을 크게 보여준다
+    const top = small.matches ? Math.max(14, Math.round(Body.measure(b).topY - 48)) : 14;
+    $('figure').innerHTML = Draw.figure(b, o, { ruler: true, vb: `-40 ${top} 480 ${894 - top}`, tucked: st.tucked, closed: st.closed, view });
     $('views').innerHTML = VIEWS.map(([k, n]) => `<button type="button" id="view-${k}" data-view="${k}" aria-pressed="${k === view}">${n}</button>`).join('');
     $('open-body').textContent = `${b.height}cm · ${b.weight}kg 체형 바꾸기`;
     renderTabs(); renderGrid();
@@ -139,5 +142,6 @@
     img.onerror = () => toast('이미지를 만들지 못했어요.');
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
+  small.addEventListener('change', render);
   render(); if (!st.set) openBody();
 })();
