@@ -123,7 +123,7 @@ input[type=number] { width:100%; min-height:48px; padding:0 12px; margin-top:4px
   #tabs, #leaves, #grid, .bar { width:100%; }
   #tabs { order:1; } #closets { order:2; } #subs { order:3; flex:1 1 0; } #leaves { order:4; } #grid { order:5; } .bar { order:6; }  /* 분류 줄은 함께 스크롤되고 탭과 하단 바만 고정 */
   #tabs { position:sticky; top:0; z-index:2; background:#fff; }
-  .stage { padding:8px 12px 6px; }
+  .stage { padding:calc(8px + env(safe-area-inset-top)) 12px 6px; }
   .stage header .pill { min-height:38px; font-size:13px; }
   #figure { margin-top:-6px; }
   #views { right:10px; } #views button { padding:0 8px; font-size:13px; }

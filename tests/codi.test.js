@@ -134,3 +134,9 @@ test('가방: 크기가 키에 비례하고, 앞·옆·뒤와 옷장 그림이 �
   const w = cm(size({ frame: 'm', height: 181, weight: 85 }, 'tote')); assert.ok(w > 32 && w < 42, '토트백 폭 ' + w);
   assert.ok(ITEMS.filter(i => place(i, 'm') === 'mil' && place(i, 'f') === 'mil').length >= 5);
 });
+test('웹앱 설정: 매니페스트와 화면이 가리키는 아이콘 파일이 실제 크기로 있다', () => {
+  const fs = require('node:fs'), path = require('node:path'), R = path.join(__dirname, '..'), M = JSON.parse(fs.readFileSync(path.join(R, 'manifest.webmanifest'), 'utf8')), html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  assert.equal(M.display, 'standalone'); const w = f => fs.readFileSync(path.join(R, f)).readUInt32BE(16);
+  for (const i of M.icons) assert.equal(w(i.src), parseInt(i.sizes), i.src);
+  assert.match(html, /rel="manifest"/); assert.match(html, /rel="apple-touch-icon" href="icons\/apple-touch-icon.png"/); assert.equal(w('icons/apple-touch-icon.png'), 180); assert.ok(fs.existsSync(path.join(R, 'icons/icon.svg')));
+});

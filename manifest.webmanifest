@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "코디 큐레이션",
+  "short_name": "코디 큐레이션",
+  "description": "내 체형의 전신상에 옷을 입혀보고, 어울리는 코디 3가지를 제안받는 서비스",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3cd5a",
+  "theme_color": "#f3cd5a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
