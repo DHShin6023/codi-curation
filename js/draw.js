@@ -185,6 +185,8 @@
     if (kind === 'turtle') return [[m.nk + 3, m.neckY - 6 * u], 4 * u, false];
     return [[m.nk + 5 * u, m.neckY - 5 * u], 10 * u, false];
   }
+  // 후드티의 후드 앞자락. 아우터를 입으면 그 위로 꺼내 그린다
+  const hoodFold = (m, hex) => { const u = m.u, ln = lineOf(hex); return both(s => F(`M${n(200 + s * (m.nk + 1))} ${n(m.chinY - 2)}C${n(200 + s * (m.nk + 26 * u))} ${n(m.chinY + 6 * u)} ${n(200 + s * (m.nk + 24 * u))} ${n(m.neckY + 20 * u)} 200 ${n(m.neckY + 34 * u)}C${n(200 + s * 9 * u)} ${n(m.neckY + 14 * u)} ${n(200 + s * m.nk)} ${n(m.neckY)} ${n(200 + s * (m.nk + 1))} ${n(m.chinY - 2)}Z`, tone(hex, .05), ln)); };
   function neckTrim(m, it, hex) {
     const u = m.u, ln = lineOf(hex), k = it.d.neck, [nk, dep] = neckline(m, k);
     const X = (s, v) => n(200 + s * v), ny = m.neckY - 9 * u;
@@ -199,8 +201,7 @@
     if (k === 'square') return L(`M${n(200 - nk[0])} ${n(nk[1])}L${n(200 - nk[0] + 3)} ${n(nk[1] + dep)}Q200 ${n(nk[1] + dep * 1.08)} ${n(200 + nk[0] - 3)} ${n(nk[1] + dep)}L${n(200 + nk[0])} ${n(nk[1])}`, tone(hex, -.14), 3 * u);
     if (k === 'turtle') return turtle(m, tone(hex, .04));
     if (k === 'crew') return L(`M${n(200 - nk[0])} ${n(nk[1])}Q200 ${n(nk[1] + dep * 2)} ${n(200 + nk[0])} ${n(nk[1])}`, it.d.trimc && lum(hex) > .5 ? it.d.trimc : tone(hex, -.14), 5 * u) ;
-    if (k === 'hood') return both(s => F(`M${n(200 + s * (m.nk + 1))} ${n(m.chinY - 2)}C${n(200 + s * (m.nk + 26 * u))} ${n(m.chinY + 6 * u)} ${n(200 + s * (m.nk + 24 * u))} ${n(m.neckY + 20 * u)} 200 ${n(m.neckY + 34 * u)}C${n(200 + s * 9 * u)} ${n(m.neckY + 14 * u)} ${n(200 + s * m.nk)} ${n(m.neckY)} ${n(200 + s * (m.nk + 1))} ${n(m.chinY - 2)}Z`, tone(hex, .05), ln)
-      + L(`M${n(200 + s * 8 * u)} ${n(m.neckY + 28 * u)}l${n(s * 2 * u)} ${n(34 * u)}`, '#f4f1ea', 2.4 * u));
+    if (k === 'hood') return both(s => L(`M${n(200 + s * 8 * u)} ${n(m.neckY + 28 * u)}l${n(s * 2 * u)} ${n(34 * u)}`, '#f4f1ea', 2.4 * u));
     if (k === 'bow') { const y = m.neckY + 6 * u; return turtleBand(m, hex) + both(s => F(`M200 ${n(y)}C${n(200 + s * 14 * u)} ${n(y - 16 * u)} ${n(200 + s * 34 * u)} ${n(y - 10 * u)} ${n(200 + s * 30 * u)} ${n(y + 4 * u)}C${n(200 + s * 28 * u)} ${n(y + 14 * u)} ${n(200 + s * 12 * u)} ${n(y + 10 * u)} 200 ${n(y)}Z`, tone(hex, .05), ln)
       + F(`M200 ${n(y)}L${n(200 + s * 17 * u)} ${n(y + 52 * u)}L${n(200 + s * 6 * u)} ${n(y + 56 * u)}Z`, hex, ln)) + `<circle cx="200" cy="${n(y)}" r="${n(5 * u)}" fill="${hex}" stroke="${ln}"/>`; }
     return '';
@@ -264,7 +265,7 @@
       main = piece(shell(nk, s0, 5 * u, neckCut(nk, dep)), wc, W) + both(s => L(`M${X(s, m.chest * .62)} ${n(y - 6 * u)}L${X(s, m.nk + 17 * u)} ${n(m.neckY - 1 * u)}`, tone(hex, -.08), 5 * u))
         + piece(`M${pt(R[0])}${curve(R)}Q200 ${n(hemY + 14 * u)} ${pt(Lf[0])}${curve(Lf)}Q${n(200 - m.chest * .55)} ${n(y - 17 * u)} 200 ${n(y + 7 * u)}Q${n(200 + m.chest * .55)} ${n(y - 17 * u)} ${pt(R[0])}Z`, c, hex, both(s => L(`M${X(s, m.chest * .5)} ${n(y - 10 * u)}Q${X(s, m.chest * .3)} ${n(lerp(y, hemY, .5))} ${X(s, m.waist * .5)} ${n(hemY + 12)}`, ln, 1.3)) + L(`M200 ${n(y)}V${n(hemY + 20)}`, ln, 1.1) + buttons([.2, .4, .6, .8].map(t => lerp(y, hemY, t)), 200, '#d9c9a0'));
       trim = L(`M${n(200 - nk[0])} ${n(nk[1])}Q200 ${n(nk[1] + dep * 2)} ${n(200 + nk[0])} ${n(nk[1])}`, '#dedbd2', 5 * u); slv = sleeves(m, wi, W, wc, 5 * u, s0); }
-    return { defs, back, main, trim, sleeves: slv };
+    return { defs, back, main, trim, hood: d.neck === 'hood' ? hoodFold(m, hex) : '', sleeves: slv };
   }
 
   function skirtLines(m, topY, endY, w0, w1, hex, k = 6) {
@@ -410,6 +411,11 @@
   // 막힌 신발 안의 발은 그리지 않는다(밑창 옆으로 살색이 비치지 않게)
   const SHUT = ['sneaker', 'german', 'canvas', 'hightop', 'runner', 'chunky', 'loafer', 'tassel', 'derby', 'oxford', 'monk', 'walker', 'workboot', 'desert', 'padding', 'boat', 'boot', 'heelboot', 'midboots', 'western', 'furboot', 'rainshort', 'rainlong'];
   const inShoe = (g, w, h) => { const t = w && BY[w.id].d.t; if (!g || !t || !SHUT.includes(SHOE[t] || t)) return g; const id = 'o' + (++uid); return `<clipPath id="${id}"><path d="M-60 -20H460V${n(872 - h)}H-60Z"/></clipPath><g clip-path="url(#${id})">${g}</g>`; };
+  // 후드티 위에 후드 없는 아우터를 입으면 후드는 아우터 밖으로 나온다(후드 달린 아우터라면 그 후드 안에 겹친다)
+  const hoodOut = o => !!(o.top && o.outer && BY[o.top.id].d.neck === 'hood' && BY[o.outer.id].d.col !== 'hood');
+  // 꺼낸 후드 안쪽(목둘레)에는 아우터 깃이 아니라 목과 후드티가 보인다
+  const hoodIn = (m, g) => coverIn([`M${n(200 - m.nk - 6 * m.u)} ${n(m.chinY - 4 * m.u)}H${n(200 + m.nk + 6 * m.u)}Q${n(200 + m.nk + 8 * m.u)} ${n(m.neckY + 14 * m.u)} 200 ${n(m.neckY + 34 * m.u)}Q${n(200 - m.nk - 8 * m.u)} ${n(m.neckY + 14 * m.u)} ${n(200 - m.nk - 6 * m.u)} ${n(m.chinY - 4 * m.u)}Z`], g);
+  const strapped = o => !!(o.bag && ['cross', ...PACK, ...CROSS].includes(BY[o.bag.id].d.t)); // 배낭·크로스백 끈은 후드 밑으로 지나간다
   function coverFront(m, sd, end, novs) {
     const u = m.u, R = side(sd, 1), G = side(sd, -1).reverse(), z = sd[sd.length - 1][0], nw = m.nk + 45 * u, body = y => y < m.crotchY ? m.wAt(y) : (([x, w]) => x + w)(m.legAt(Math.min(y, m.ankleY))), below = [];
     for (let y = end - 2 * u; y < 900; y += 12 * u) below.push([Math.max(z + (y - end) * (end > m.crotchY ? .36 : 1), body(y) + 5 * u), y]);
@@ -1060,12 +1066,12 @@
     const hd = g => `<g transform="translate(200 ${n(m.headCy)}) scale(${n(m.headS * 1000) / 1000})">${g}</g>`;
     const hat = (o.ear ? hd(earrings(BY[o.ear.id], hexOf(o.ear))) : '') + (o.hat ? hd(HATS[BY[o.hat.id].d.t](hexOf(o.hat), lineOf(hexOf(o.hat)))) : ''), gl = o.glasses ? hd(glass(BY[o.glasses.id], hexOf(o.glasses))) : '';
     const hideInner = o.outer && !BY[o.outer.id].d.novs;
-    const y = v => v || '', cov = innerCover(m, O, o), hide = g => coverIn(cov, g), shut = g => inShoe(g, o.shoes, 14 * m.u);
+    const y = v => v || '', out = hoodOut(o), late = out || (strapped(o) && !o.outer), cov = innerCover(m, O, o), hide = g => coverIn(cov, g), shut = g => inShoe(g, o.shoes, 14 * m.u);
     // 맨팔은 소매 밖으로 나온 부분만 그린다
     const slv = O.sleeves ? 1 : o.top ? (BY[o.top.id].d.layer === 'shirt' ? 1 : BY[o.top.id].d.sl) : o.dress ? BY[o.dress.id].d.sl : 0, armFrom = slv > .7 ? .9 : slv ? slv * .75 : 0;
     const g = [y(G.back), p && p.hairBack, y(O.back), y(T.back), p && shut(p.legs), p && p.torso, p && !o.bottom && !o.dress && p.suitBot, p && !o.top && !o.dress && p.suitTop,
-      shut(K), longBoot ? W : '', longBoot && slim ? '' : S, !longBoot && !slim ? W : '', canTuck ? hide(T.main) : '', hide(B.main), longBoot && slim ? S : '', !longBoot && slim ? W : '', canTuck ? '' : hide(T.main), hide(D.main), hide(y(T.trim) + y(D.trim)), J,
-      p && O.sleeves ? p.arms(.86) : '', y(O.main), p && p.arms(armFrom), hideInner ? '' : y(T.sleeves) + y(D.sleeves), y(O.sleeves), y(G.strap), y(N.g), p && p.head, gl, hat, y(G.front)].filter(Boolean).join('');
+      shut(K), longBoot ? W : '', longBoot && slim ? '' : S, !longBoot && !slim ? W : '', canTuck ? hide(T.main) : '', hide(B.main), longBoot && slim ? S : '', !longBoot && slim ? W : '', canTuck ? '' : hide(T.main), hide(D.main), hide((late ? '' : y(T.hood)) + y(T.trim) + y(D.trim)), J,
+      p && O.sleeves ? p.arms(.86) : '', y(O.main), p && p.arms(armFrom), hideInner ? '' : y(T.sleeves) + y(D.sleeves), y(O.sleeves), y(G.strap), late ? (out && p ? hoodIn(m, p.torso + y(T.main) + J) : '') + y(T.hood) : '', y(N.g), p && p.head, gl, hat, y(G.front)].filter(Boolean).join('');
     return { defs: [T, D, B, O, N].map(x => y(x.defs)).join(''), g };
   }
   // SHADE id는 SVG마다 고유해야 한다(숨겨진 SVG를 참조하면 음영이 사라짐)
@@ -1118,7 +1124,7 @@
   }
 
   // views.js(옆·뒤)가 함께 쓰는 그리기 도구
-  const kit = { bagM, toteBag, packBack, plainCross, PACK, CROSS, TOTES, innerCover, inShoe, coverIn, coverFront, n, pt, lum, lineOf, curve, side, shell, neckCut, legs, cloth, fabric, piece, L, F, both, sides, hemOf, sleeves, ribbed, furry, FUR, RUB, RUBL, outerShape, outerSleeves, neckline, person, skirtLines, skirtPts, tiers, trimEdge, wrapTie, camiY, camiShape, camiStraps, jumpLegs, fit, socks, bucketBag, shoulderBag, chainStrap, chainBody, shoeSide, HATS, EARS, FOOT, balloonFolds, tulle, sockTop, sockSkin, bez, rimShade, softLight, glass, LENS, frameOf, motif, frillAt, LOW, clipTo, HAND, handBag, crossStrap, crossBody, WRAPS, wrapNeck, SHOE, HAIR_BACK, hexOf, tone };
+  const kit = { bagM, toteBag, packBack, plainCross, PACK, CROSS, TOTES, hoodOut, strapped, innerCover, inShoe, coverIn, coverFront, n, pt, lum, lineOf, curve, side, shell, neckCut, legs, cloth, fabric, piece, L, F, both, sides, hemOf, sleeves, ribbed, furry, FUR, RUB, RUBL, outerShape, outerSleeves, neckline, person, skirtLines, skirtPts, tiers, trimEdge, wrapTie, camiY, camiShape, camiStraps, jumpLegs, fit, socks, bucketBag, shoulderBag, chainStrap, chainBody, shoeSide, HATS, EARS, FOOT, balloonFolds, tulle, sockTop, sockSkin, bez, rimShade, softLight, glass, LENS, frameOf, motif, frillAt, LOW, clipTo, HAND, handBag, crossStrap, crossBody, WRAPS, wrapNeck, SHOE, HAIR_BACK, hexOf, tone };
   const api = { figure, thumb, tone, kit };
   if (node) module.exports = api; else root.Draw = api;
 })(typeof window !== 'undefined' ? window : globalThis);

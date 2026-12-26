@@ -121,6 +121,16 @@ test('아우터: 안에 입은 옷은 앞·옆·뒤 모두 아우터 범위로 �
     assert.doesNotMatch(s, /NaN|undefined|Infinity/, O.id + view); assert.ok(count(s) >= count(bare) + (o.dress ? 1 : 2), O.id + ' ' + view + ' ' + Object.keys(o));
   }
 });
+test('후드티: 후드 없는 아우터를 입으면 앞·옆·뒤 모두 후드가 아우터·배낭 끈보다 위에 그려진다', () => {
+  const { tone, kit } = Draw, hoods = ITEMS.filter(i => i.slot === 'top' && i.d.neck === 'hood'), hex = c => COLORS[c][1]; assert.ok(hoods.length >= 3);
+  for (const T of hoods) for (const O of ITEMS.filter(i => i.slot === 'outer')) for (const frame of ['m', 'f']) for (const view of ['front', 'right', 'back', 'left']) for (const bag of view === 'front' ? [null] : [null, 'backpack', 'cross']) {
+    const oc = O.c[0], tc = T.c.find(c => c !== oc), o = { top: { id: T.id, c: tc }, outer: { id: O.id, c: oc }, bottom: { id: 'jeans', c: BY.jeans.c[0] }, ...(bag ? { bag: { id: bag, c: BY[bag].c[0] } } : {}) };
+    assert.equal(kit.hoodOut(o), O.d.col !== 'hood', O.id); if (!kit.hoodOut(o)) continue;
+    const s = Draw.figure({ frame, height: 175, weight: 65, hair: 'none' }, o, { view, closed: frame === 'm' }), at = s.lastIndexOf(`fill="${tone(hex(tc), view === 'back' ? .04 : .05)}"`), name = [T.id, O.id, view, bag].join(' ');
+    assert.ok(at > 0, name + ' 후드 없음'); assert.ok(at > s.lastIndexOf(`stroke="${kit.lineOf(hex(oc))}"`) || kit.lineOf(hex(oc)) === kit.lineOf(hex(tc)), name + ' 아우터에 가림');
+    if (bag === 'backpack' && view === 'back') assert.ok(at > s.lastIndexOf(`fill="${hex(o.bag.c)}"`), name + ' 배낭에 가림');
+  }
+});
 test('레더 스니커즈: 장식 없이 단순하다(점선 스티치·통기 구멍 없음)', () => {
   const s = Draw.thumb(BY.sneakers, 'white'); assert.doesNotMatch(s, /stroke-dasharray/); assert.ok((s.match(/<circle/g) || []).length === 0);
 });

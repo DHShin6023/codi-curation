@@ -32,7 +32,7 @@
     if (has('sidepanel')) i += both(s => F(`M${X(s, m.chest + e - 9 * u)} ${n(m.shY)}H${X(s, m.chest + 90)}V${n(hemY + 30)}H${X(s, m.chest + e - 9 * u)}Z`, lum(hex) > .8 ? '#27345a' : '#f3f1ea'));
     if (has('number')) i += `<g transform="translate(200 ${n(m.armY + 26 * u)}) scale(${n(1.7 * u * 100) / 100})">` + L('M-21 -5q3 -12 12 -5q4 8 -12 27h17M5 -13h17l-10 30', lum(hex) > .8 ? '#27345a' : '#f3f1ea', 6) + '</g>';
     if (d.rib && !tucked) i += `<rect x="0" y="${n(hemY - 13 * u)}" width="400" height="40" fill="${tone(hex, -.1)}" opacity=".75"/>` + L(`M0 ${n(hemY - 13 * u)}H400`, ln, 1.2);
-    let main = piece(cami ? camiShape(m, sd, 5 * u, true) : shell(nk, sd, 5 * u, cut), c, hex, i), slv, trim = '';
+    let main = piece(cami ? camiShape(m, sd, 5 * u, true) : shell(nk, sd, 5 * u, cut), c, hex, i), slv, trim = '', hood = '';
     const arm = both(s => L(`M${pt(side([sd[0]], s)[0])}${curve(side(sd.slice(0, 3), s))}`, tone(hex, -.14), 3.4 * u)), wc = { fill: W, defs: '' };
     if (d.layer === 'shirt') { const s0 = sides(m, tucked ? hemY : hemY + 13 * u, tucked ? Math.min(e, 6 * u) : e * .8, .8, false);
       main = piece(shell([m.nk + 1, m.neckY - 9 * u], s0, 5 * u, neckCut([m.nk + 1, m.neckY - 9 * u], 3 * u)), wc, W) + main + arm; slv = sleeves(m, { d: { sl: 1, cuff: 1, sw: 1 } }, W, wc, e * .8, s0); trim = collarBack(m, W);
@@ -45,10 +45,10 @@
     else if (!d.layer) {
       if (k === 'collar' || k === 'open' || k === 'peter') trim += collarBack(m, k === 'peter' ? (lum(hex) > .8 ? tone(hex, -.04) : W) : d.colc || (d.pat && d.pat !== 'ribknit' ? tone(hex, -.05) : lt), k === 'peter' ? 25 : 17, k === 'peter' ? 17 : 13);
       else if (k === 'turtle') trim += collarBack(m, lt, 20, 6); else if (k === 'half') trim += collarBack(m, lt, 21, 9); else if (k === 'bow' || k === 'band' || k === 'ruffle') trim += bandBack(m, lt, 13, 6);
-      else if (k === 'hood') trim += hoodBack(m, hex);
+      else if (k === 'hood') hood = hoodBack(m, hex);
       else trim += L(`M${n(200 - nk[0])} ${n(nk[1])}Q200 ${n(nk[1] + 6 * u)} ${n(200 + nk[0])} ${n(nk[1])}`, tone(hex, -.14), 4.6 * u);
     } else if (d.layer === 'bustier') trim += L(`M${n(200 - nk[0])} ${n(nk[1])}Q200 ${n(nk[1] + 6 * u)} ${n(200 + nk[0])} ${n(nk[1])}`, '#dedbd2', 4.6 * u);
-    return { defs: c.defs, main, trim, sleeves: slv };
+    return { defs: c.defs, main, trim, hood, sleeves: slv };
   }
 
   function bottomBack(m, it, hex) {
@@ -115,7 +115,7 @@
   function outerBack(m, it, hex) {
     const d = it.d, u = m.u, ln = lineOf(hex), has = hasOf(it), X = (s, v) => n(200 + s * v), c = fabric(it, hex), o = outerShape(m, it), { end, ny, gN, gather, rH, bodyEnd, ribW, sd, seams, q } = o, st = d.stitch || ln, wide = m.hip + 100 * u;
     const lapel = ['notch', 'peak', 'shawl', 'moto'].includes(d.col), row = (y, col = ln, w = 1.3, x = '', sag = 5) => L(`M${n(200 - wide)} ${n(y)}Q200 ${n(y + sag * u)} ${n(200 + wide)} ${n(y)}`, col, w, x);
-    let i = '', t = '';
+    let i = '', t = '', hood = '';
     if (q) for (const y of seams) i += row(y, ln, 1.6) + row(y + 5 * u, '#fff', 3.4 * u, 'opacity=".16"');
     if (d.sheen) i += both(s => L(`M${X(s, m.chest * .6)} ${n(m.armY)}Q${X(s, m.chest * .68)} ${n(m.waistY - 20 * u)} ${X(s, m.waist * .6)} ${n(m.waistY)}`, '#fff', 7 * u, `opacity="${d.sheen}"`));
     if (gather) i += both(s => [.1, .3, .5, .72, .9].map(k => L(`M${X(s, ribW * k)} ${n(bodyEnd)}q${n(s * 2 * u)} ${n(-9 * u)} ${n(s * (k * 6 - 1) * u)} ${n(-17 * u)}`, ln, 1.1, 'opacity=".65"')).join(''));
@@ -139,10 +139,10 @@
     if (d.hem === 'rib') t += ribbed(`M${n(200 - ribW)} ${n(bodyEnd - 1)}H${n(200 + ribW)}L${n(200 + ribW - 2 * u)} ${n(end)}Q200 ${n(end + 5 * u)} ${n(200 - ribW + 2 * u)} ${n(end)}Z`, d.ribc || hex, u, has('varsity') ? [5, 11].map(k => L(`M0 ${n(bodyEnd + k * u)}H400`, FUR, 2.6 * u)).join('') : '');
     if (d.hem === 'shear') { const w = sd[sd.length - 1][0] + 2 * u; t += furry(`M${n(200 - w)} ${n(end - 8 * u)}H${n(200 + w)}v${n(12 * u)}Q200 ${n(end + 10 * u)} ${n(200 - w)} ${n(end + 4 * u)}Z`, u); }
     const lt = tone(d.colc || hex, .07), K2 = d.col;
-    if (K2 === 'hood') t += hoodBack(m, hex, has('fur')); else if (K2 === 'rib') t += collarBack(m, tone(hex, -.07), 14, 13, p => ribbed(p, d.ribc || hex, u, has('varsity') ? L(`M${n(200 - m.nk - 8 * u)} ${n(m.neckY - 5 * u)}Q200 ${n(m.neckY)} ${n(200 + m.nk + 8 * u)} ${n(m.neckY - 5 * u)}`, FUR, 2.6 * u) : ''));
+    if (K2 === 'hood') hood = hoodBack(m, hex, has('fur')); else if (K2 === 'rib') t += collarBack(m, tone(hex, -.07), 14, 13, p => ribbed(p, d.ribc || hex, u, has('varsity') ? L(`M${n(200 - m.nk - 8 * u)} ${n(m.neckY - 5 * u)}Q200 ${n(m.neckY)} ${n(200 + m.nk + 8 * u)} ${n(m.neckY - 5 * u)}`, FUR, 2.6 * u) : ''));
     else if (K2 === 'shear') t += collarBack(m, FUR, 29, 21, p => furry(p, u)); else if (K2 === 'stand') t += collarBack(m, lt, d.tall ? 26 : 19, d.tall ? 15 : 10); else if (K2 === 'cord') t += collarBack(m, d.colc || '#6b4632', 23, 18);
     else if (K2 === 'v') t += has('bindv') ? L(`M${n(200 - gN)} ${n(ny)}Q200 ${n(ny + 6 * u)} ${n(200 + gN)} ${n(ny)}`, tone(hex, -.13), 9 * u) : ''; else if (K2 !== 'crew') t += collarBack(m, lt, K2 === 'shirt' ? 20 : 23, K2 === 'shirt' ? 16 : 15);
-    return { cover: K.coverFront(m, sd, end, d.novs), defs: c.defs, main: t, sleeves: d.novs ? '' : outerSleeves(m, it, hex, c, sd, -1) };
+    return { cover: K.coverFront(m, sd, end, d.novs), defs: c.defs, main: t, hood, sleeves: d.novs ? '' : outerSleeves(m, it, hex, c, sd, -1) };
   }
 
   const { SHOE, HAND, WRAPS } = K, PLAT = { platmary: 14, platloafer: 14, platcanvas: 14 }, BAGS = ['shoulder', 'hobo', 'baguette'];
@@ -204,6 +204,7 @@
     const nk = [m.nk, m.neckY - 4 * u], torso = F(shell(nk, sides(m, m.hipY, 0, 0, false), 4, neckCut(nk, 0)), skin, ln) + F(neck, skin) + L(`M${X(-1, m.nk * .86)} ${n(m.headCy + 26 * m.headS)}Q${X(-1, m.nk * .86)} ${n(m.neckY - 20 * u)} ${X(-1, m.nk)} ${n(m.neckY - 8 * u)}M${X(1, m.nk * .86)} ${n(m.headCy + 26 * m.headS)}Q${X(1, m.nk * .86)} ${n(m.neckY - 20 * u)} ${X(1, m.nk)} ${n(m.neckY - 8 * u)}`, ln, 1.3);
     const legBack = p.legsBack + both(s => L(`M${X(s, m.legX.knee - 9 * u)} ${n(m.kneeY)}q${n(s * 9 * u)} ${n(5 * u)} ${n(s * 18 * u)} 0`, ln, 1.2));
     const slv = O.sleeves ? 1 : o.top ? (BY[o.top.id].d.layer === 'shirt' ? 1 : BY[o.top.id].d.sl) : o.dress ? BY[o.dress.id].d.sl : 0, armFrom = slv > .7 ? .9 : slv ? slv * .75 : 0;
+    const out = K.hoodOut(o), pack = K.strapped(o), top = out || (pack && !o.outer) ? y0(T.hood) : '', under = pack && (top || O.hood) && o.neck && BY[o.neck.id].d.t !== 'shawl'; // under: 목도리를 후드 위에 두른다
     let bag = '', bagFar = ''; // 앞면 기준 좌우가 뒤에서는 반대로 보인다
     if (o.bag) { const it = BY[o.bag.id], h = hexOf(o.bag), t = it.d.t, b = K.bagM(m, t), v = b.u, hx = 200 + m.armPts[2][0] + 3 * u, hy = m.armPts[2][1] + 24 * u;
       if (t === 'cross') { const x = 200 + m.hip + 2 * v, y = m.hipY - 22 * v; bag = L(`M${X(-1, m.sh * .62)} ${n(m.shY)}Q${X(-1, m.chest * .2)} ${n(m.waistY - 30 * u)} ${n(x - 20 * v)} ${n(y + 6 * v)}`, tone(h, -.25), 4 * v) + K.plainCross(b, h, x - 46 * v, y).replace(/<path[^>]*stroke="#b9bcc2"[^>]*\/>/, ''); }
@@ -213,7 +214,7 @@
       else bag = `<g transform="translate(400 0) scale(-1 1)">${tote(b, t, h, hx, hy)}</g>`; }
     let nw = ''; if (o.neck) { const it = BY[o.neck.id], h = hexOf(o.neck), c = cloth(it, h), w = m.nk + 15 * u, y = m.neckY, wr = WRAPS.includes(it.d.t) && K.wrapNeck(m, it, h, 'back'); nw = wr ? `<defs>${wr.defs}</defs>` + wr.g : `<defs>${c.defs}</defs>` + piece(`M${X(-1, w)} ${n(m.chinY + 1 * u)}Q200 ${n(m.chinY - 8 * u)} ${X(1, w)} ${n(m.chinY + 1 * u)}Q${X(1, w + 10 * u)} ${n(y + 10 * u)} ${X(1, w * .7)} ${n(y + 17 * u)}Q200 ${n(y + 27 * u)} ${X(-1, w * .7)} ${n(y + 17 * u)}Q${X(-1, w + 10 * u)} ${n(y + 10 * u)} ${X(-1, w)} ${n(m.chinY + 1 * u)}Z`, c, h, L(`M${X(-1, w)} ${n(y - 2 * u)}Q200 ${n(y + 13 * u)} ${X(1, w)} ${n(y - 6 * u)}`, lineOf(h), 1.3)); }
     const jw = o.jewel ? jewelBack(m, BY[o.jewel.id], hexOf(o.jewel)) : '', uw = F(shell([m.nk + 16 * u, m.neckY + 3 * u], [[m.sh * .74, m.shY], [m.chest * .93, lerp(m.shY, m.armY, .7)], [m.chest + 1, m.armY + 8 * u], [m.waist + 1, m.waistY], [m.hip + 1, m.hipY]], 4, `Q200 ${n(m.neckY + 40 * u)} ${X(1, m.nk + 16 * u)} ${n(m.neckY + 3 * u)}Z`), '#f3f1ec', '#c9c5bb');
-    const g = [legBack, torso, !o.bottom && !o.dress && p.suitBot, !o.top && !o.dress && uw, sock, shoe && shoe.d.shaft > .5 ? warm : '', over ? '' : S, !(shoe && shoe.d.shaft > .5) && !slim ? warm : '', canTuck && hide(T.main), hide(B.main), over ? S : '', !(shoe && shoe.d.shaft > .5) && slim ? warm : '', !canTuck && hide(T.main), hide(D.main), jw, hide(y0(T.trim) + y0(D.trim)), O.sleeves && p.arms(.86), O.main, p.arms(armFrom), o.outer && !BY[o.outer.id].d.novs ? '' : y0(T.sleeves) + y0(D.sleeves), O.sleeves, nw, bag, headBack(m, (o.ear && ['short', 'tied', 'none'].includes(m.b.hair) ? both(s => `<g transform="translate(${s * 41} 13)">${K.EARS[BY[o.ear.id].d.t](hexOf(o.ear))}</g>`) : '') + (o.hat ? hatBack(BY[o.hat.id], hexOf(o.hat)) : ''))].filter(Boolean).join('');
+    const g = [legBack, torso, !o.bottom && !o.dress && p.suitBot, !o.top && !o.dress && uw, sock, shoe && shoe.d.shaft > .5 ? warm : '', over ? '' : S, !(shoe && shoe.d.shaft > .5) && !slim ? warm : '', canTuck && hide(T.main), hide(B.main), over ? S : '', !(shoe && shoe.d.shaft > .5) && slim ? warm : '', !canTuck && hide(T.main), hide(D.main), jw, hide(y0(T.trim) + (top ? '' : y0(T.hood)) + y0(D.trim)), O.sleeves && p.arms(.86), O.main, pack ? '' : O.hood, p.arms(armFrom), o.outer && !BY[o.outer.id].d.novs ? '' : y0(T.sleeves) + y0(D.sleeves), O.sleeves, pack ? '' : top, under ? '' : nw, bag, pack ? y0(O.hood) + top : '', under ? nw : '', headBack(m, (o.ear && ['short', 'tied', 'none'].includes(m.b.hair) ? both(s => `<g transform="translate(${s * 41} 13)">${K.EARS[BY[o.ear.id].d.t](hexOf(o.ear))}</g>`) : '') + (o.hat ? hatBack(BY[o.hat.id], hexOf(o.hat)) : ''))].filter(Boolean).join('');
     return { defs: [T, D, B, O].map(x => y0(x.defs)).join(''), g };
   }
   const tote = (b, t, hex, hx, hy) => HAND.includes(t) ? K.handBag(b, t, hex, hx, hy) : t === 'bucketbag' ? bucketBag(b, hex, hx, hy) : K.toteBag(b, t, hex, hx, hy); // b: 가방 배율이 들어간 체형
@@ -255,8 +256,8 @@
   // 옆에서 본 칼라류: 목을 감싸는 띠
   function collarS(m, hex, h, kind, wrap) { const u = m.u, a = m.nk, y = m.neckY - 14 * u, b = 200 - a - 3 * u, f = 200 + a * .66 + 2 * u, tip = kind === 'point' ? `L${n(f + 7 * u)} ${n(y + (h + 21) * u)}L${n(f - 14 * u)} ${n(y + (h + 13) * u)}` : `L${n(f + 5 * u)} ${n(y + (h + 13) * u)}`;
     const d = `M${n(b)} ${n(y)}Q200 ${n(y + 2 * u)} ${n(f)} ${n(y + 12 * u)}${tip}Q200 ${n(y + (h + 8) * u)} ${n(b - 9 * u)} ${n(y + h * u)}Z`; return wrap ? wrap(d) : F(d, hex, lineOf(hex)); }
-  function hoodS(m, hex, fur) { const u = m.u, b = 200 - m.nk, y = m.neckY - 20 * u, d = `M${n(200 + m.nk * .66 + 4 * u)} ${n(m.neckY + 16 * u)}Q${n(200 + m.nk * .3)} ${n(m.neckY - 8 * u)} ${n(b + 4 * u)} ${n(y)}C${n(b - 26 * u)} ${n(y - 6 * u)} ${n(b - 44 * u)} ${n(y + 26 * u)} ${n(b - 33 * u)} ${n(y + 62 * u)}Q${n(b - 12 * u)} ${n(y + 66 * u)} ${n(200)} ${n(m.neckY + 27 * u)}Z`; return (fur ? L(d, '#cdb48c', 11 * u) : '') + F(d, tone(hex, .05), lineOf(hex)) + L(`M${n(b + 2 * u)} ${n(y + 10 * u)}Q${n(b - 20 * u)} ${n(y + 14 * u)} ${n(b - 24 * u)} ${n(y + 50 * u)}`, lineOf(hex), 1.2); }
-  function topSide(m, P, it, hex, tucked) {
+  function hoodS(m, hex, fur, out) { const u = m.u, f = 200 + m.nk * .66, b = 200 - m.nk, y = m.neckY - 20 * u, d = `${out ? `M${n(f + 13 * u)} ${n(m.neckY + 27 * u)}Q${n(f + 13 * u)} ${n(m.neckY + 6 * u)} ${n(f + 3 * u)} ${n(m.neckY - 5 * u)}Q200 ${n(y + 5 * u)}` : `M${n(f + 4 * u)} ${n(m.neckY + 16 * u)}Q${n(200 + m.nk * .3)} ${n(m.neckY - 8 * u)}`} ${n(b + 4 * u)} ${n(y)}C${n(b - 26 * u)} ${n(y - 6 * u)} ${n(b - 44 * u)} ${n(y + 26 * u)} ${n(b - 33 * u)} ${n(y + 62 * u)}Q${n(b - 12 * u)} ${n(y + 66 * u)} ${n(200)} ${n(m.neckY + (out ? 34 : 27) * u)}${out ? `Q${n(f)} ${n(m.neckY + 36 * u)} ${n(f + 13 * u)} ${n(m.neckY + 27 * u)}` : ''}Z`; return (fur ? L(d, '#cdb48c', 11 * u) : '') + F(d, tone(hex, .05), lineOf(hex)) + L(`M${n(b + 2 * u)} ${n(y + 10 * u)}Q${n(b - 20 * u)} ${n(y + 14 * u)} ${n(b - 24 * u)} ${n(y + 50 * u)}`, lineOf(hex), 1.2); }
+  function topSide(m, P, it, hex, tucked, out) {
     const d = it.d, u = m.u, e = d.e * u, c = cloth(it, hex), ln = lineOf(hex), has = hasOf(it), hemY = tucked ? m.waistY + 14 * u : hemOf(m, d.len), k = d.neck, lt = tone(hex, .06), wc = { fill: W, defs: '' };
     const ps = trunk(m, P, hemY, tucked ? Math.min(e, 6 * u) : e, tucked ? .2 : d.box || .75, tucked ? 0 : d.flare || 0), cami = k === 'cami'; let i = '', trim = '', slv, main;
     if (d.placket === 1) i += L(`M100 ${n(m.shY + 21 * u)}H${n(200 - m.chest * .1)}`, d.stitch || ln, 1.2);
@@ -271,10 +272,10 @@
       main = piece(slab(w2, 5 * u), wc, W) + main; slv = sleeveS(m, { d: { e: sh ? 6 : 5, sl: sh ? 1 : .4, cuff: sh ? 1 : 0 } }, W, wc); trim = sh ? hole + collarS(m, W, 13, 'point') : collarS(m, '#e9e6dd', 5);
     } else { slv = sleeveS(m, it, d.slc || hex, d.slc ? { fill: d.slc, defs: '' } : c, d.slc ? { rib: hex } : {}); if (!d.sl && !cami) trim += hole;
       if (has('wrap')) trim += wrapTie(m, hex, 200 + P(m.waistY)[1] * .55, m.waistY);
-      trim += cami ? '' : k === 'hood' ? hoodS(m, hex) : k === 'collar' ? collarS(m, d.colc || (d.pat ? tone(hex, -.05) : lt), 13, 'point') : k === 'open' ? collarS(m, lt, 13, 'point') : k === 'peter' ? collarS(m, lum(hex) > .8 ? tone(hex, -.04) : W, 20) : k === 'turtle' ? collarS(m, lt, 12) : k === 'half' ? collarS(m, lt, 13) : k === 'band' || k === 'bow' || k === 'ruffle' ? collarS(m, lt, 8) : L(`M${n(200 - m.nk)} ${n(m.neckY - 6 * u)}Q200 ${n(m.neckY + (k === 'v' ? 2 : -2) * u)} ${n(200 + m.nk * .62)} ${n(m.neckY + 4 * u)}`, tone(hex, -.14), 4.6 * u);
+      trim += cami ? '' : k === 'hood' ? '' : k === 'collar' ? collarS(m, d.colc || (d.pat ? tone(hex, -.05) : lt), 13, 'point') : k === 'open' ? collarS(m, lt, 13, 'point') : k === 'peter' ? collarS(m, lum(hex) > .8 ? tone(hex, -.04) : W, 20) : k === 'turtle' ? collarS(m, lt, 12) : k === 'half' ? collarS(m, lt, 13) : k === 'band' || k === 'bow' || k === 'ruffle' ? collarS(m, lt, 8) : L(`M${n(200 - m.nk)} ${n(m.neckY - 6 * u)}Q200 ${n(m.neckY + (k === 'v' ? 2 : -2) * u)} ${n(200 + m.nk * .62)} ${n(m.neckY + 4 * u)}`, tone(hex, -.14), 4.6 * u);
       if (k === 'ruffle') { const z = 200 + P(m.armY)[1] + e * .7; trim += F(`M${n(200 + m.nk * .66)} ${n(m.neckY + 6 * u)}q${n(20 * u)} ${n(4 * u)} ${n(16 * u)} ${n(20 * u)}q${n(18 * u)} ${n(6 * u)} ${n(10 * u)} ${n(24 * u)}q${n(12 * u)} ${n(6 * u)} ${n(4 * u)} ${n(26 * u)}L${n(z - 8 * u)} ${n(m.armY + 26 * u)}Z`, lt, ln); }
       if (k === 'bow') trim += F(`M${n(200 + m.nk * .66)} ${n(m.neckY + 6 * u)}q${n(18 * u)} ${n(-8 * u)} ${n(16 * u)} ${n(6 * u)}l${n(2 * u)} ${n(46 * u)}l${n(-9 * u)} ${n(2 * u)}Z`, lt, ln); }
-    return { defs: c.defs, main, trim, sleeves: slv };
+    return { defs: c.defs, main, trim, hood: k === 'hood' ? hoodS(m, hex, false, out) : '', sleeves: slv };
   }
   // 끈으로 거는 옷의 옆모습: 가슴 위에서 시작하는 몸판 + 어깨로 넘어가는 끈
   function camiSide(m, P, ps, it, hex, c, i, hem) { const u = m.u, y = camiY(m), w = it.d.strap || 3, q = ps.filter(p => p[0] > y + 4 * u), [b, f] = P(y), e = 2 * u, body = [[y - 6 * u, P(y - 6 * u)[1] + e * .4], [y + 6 * u, b - e]];
@@ -324,7 +325,7 @@
 
   function outerSide(m, P, it, hex, open, left) {
     const d = it.d, u = m.u, e = d.e * u, ln = lineOf(hex), has = hasOf(it), c = fabric(it, hex), { end, gather, bodyEnd, q, seams } = outerShape(m, it), st = d.stitch || ln; if (d.pull) open = false;
-    let ps = trunk(m, P, bodyEnd, e, d.box === undefined ? .7 : d.box, d.flare || 0, m.waistY, 0), i = '', t = ''; const z = ps[ps.length - 1], px = 200 + z[2];
+    let ps = trunk(m, P, bodyEnd, e, d.box === undefined ? .7 : d.box, d.flare || 0, m.waistY, 0), i = '', t = '', hood = ''; const z = ps[ps.length - 1], px = 200 + z[2];
     if (gather) { z[1] = lerp(z[1], P(bodyEnd)[0], .55); z[2] = lerp(z[2], P(bodyEnd)[1], .55); }
     if (q) { const h = seams[1] - seams[0], np = ps.slice(0, 2), at = y => { let j = 1; while (j < ps.length - 1 && ps[j][0] < y) j++; const a = ps[j - 1], b = ps[j], k = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0] || 1))); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }; for (const [y, k] of [...seams.map(v => [v, 0]), ...seams.map(v => [v + h / 2, q.puff * u]), [bodyEnd, 0]].sort((a, b) => a[0] - b[0])) if (y > np[np.length - 1][0] + 4 * u) { const [b, f] = at(y); np.push([y, b - k, f + k]); } ps = np; for (const y of seams) i += L(`M80 ${n(y)}Q200 ${n(y + 5 * u)} 320 ${n(y)}`, ln, 1.6) + L(`M80 ${n(y + 5 * u)}Q200 ${n(y + 10 * u)} 320 ${n(y + 5 * u)}`, '#fff', 3.4 * u, 'opacity=".16"'); }
     if (has('block')) i += F(`M0 0H400V${n(m.armY + 14 * u)}H0Z`, '#f3f1ea', ln);
@@ -350,7 +351,7 @@
     if (d.hem === 'rib') t += ribbed(`M${n(a)} ${n(bodyEnd - 1)}H${n(b)}L${n(b - 1 * u)} ${n(end + 1 * u)}H${n(a + 1 * u)}Z`, d.ribc || hex, u, has('varsity') ? [5, 11].map(k => L(`M0 ${n(bodyEnd + k * u)}H400`, FUR, 2.6 * u)).join('') : ''); if (d.hem === 'shear') t += furry(`M${n(a - 2 * u)} ${n(end - 8 * u)}H${n(b + 2 * u)}v${n(13 * u)}H${n(a - 2 * u)}Z`, u);
     const lt = tone(d.colc || hex, .07), k = d.col, nf = 200 + m.nk * .62;
     if (['notch', 'peak', 'shawl', 'moto'].includes(k)) { const by = lerp(m.armY, m.waistY, d.brk === undefined ? .6 : d.brk), bx = 200 + ps.reduce((w, p) => Math.abs(p[0] - by) < Math.abs(w[0] - by) ? p : w)[2]; t += F(`M${n(nf - 3 * u)} ${n(m.neckY + 2 * u)}Q${n(nf + 14 * u)} ${n(m.shY + 14 * u)} ${n(bx)} ${n(by)}Q${n(bx - 18 * u)} ${n(lerp(m.shY, by, .55))} ${n(nf - 14 * u)} ${n(m.shY + 12 * u)}Z`, lt, ln) + collarS(m, lt, 14); }
-    else if (k === 'hood') t += hoodS(m, hex, has('fur')); else if (k === 'rib') t += collarS(m, hex, 7, '', p => ribbed(p, d.ribc || hex, u)); else if (k === 'shear') t += collarS(m, FUR, 24, 'point', p => furry(p, u)); else if (k === 'stand') t += collarS(m, lt, d.tall ? 19 : 10); else if (k === 'cord') t += collarS(m, d.colc || '#6b4632', 17, 'point'); else if (k === 'shirt' || k === 'bal') t += collarS(m, lt, 15, 'point');
+    else if (k === 'hood') hood = hoodS(m, hex, has('fur')); else if (k === 'rib') t += collarS(m, hex, 7, '', p => ribbed(p, d.ribc || hex, u)); else if (k === 'shear') t += collarS(m, FUR, 24, 'point', p => furry(p, u)); else if (k === 'stand') t += collarS(m, lt, d.tall ? 19 : 10); else if (k === 'cord') t += collarS(m, d.colc || '#6b4632', 17, 'point'); else if (k === 'shirt' || k === 'bal') t += collarS(m, lt, 15, 'point');
     else if (k === 'v') t += L(`M${n(200 - m.nk)} ${n(m.neckY - 5 * u)}Q200 ${n(m.neckY - 2 * u)} ${n(nf)} ${n(m.neckY + 8 * u)}`, has('trimmed') ? d.trim : tone(hex, -.13), 7 * u);
     let sl = d.novs ? '' : sleeveS(m, it, d.slc || hex, d.slc ? { fill: d.slc, defs: '' } : c, { rib: d.slc ? hex : d.ribc, stripe: has('varsity'), in: at => (has('armzip') && left ? F(`M${pt(at(.24, -.62))}L${pt(at(.24, .5))}L${pt(at(.42, .5))}L${pt(at(.42, -.62))}Z`, tone(hex, -.06), ln) + L(`M${pt(at(.27, .3))}L${pt(at(.38, -.45))}`, '#c9ccd1', 3 * u) + L(`M${pt(at(.38, -.45))}l0 ${n(9 * u)}`, '#c0392b', 2.6 * u) : '') + (has('sideline') ? [-.14, .14].map(v => L(`M${[.02, .2, .4, .6, .8, 1].map(r => pt(at(r, v))).join('L')}`, '#f3f1ea', 2.8 * u)).join('') : '') + (has('strap') ? L(`M${pt(at(.87, 1.2))}L${pt(at(.87, -1.2))}`, tone(hex, -.2), 8 * u) : '') });
     if (d.novs) t += L(`M${n(200 - m.chest * .1)} ${n(m.shY - 1 * u)}C${n(200 + m.chest * .5)} ${n(m.shY + 14 * u)} ${n(200 + m.chest * .42)} ${n(m.armY + 12 * u)} ${n(200 - m.chest * .08)} ${n(m.armY + 14 * u)}C${n(200 - m.chest * .58)} ${n(m.armY + 8 * u)} ${n(200 - m.chest * .58)} ${n(m.shY + 14 * u)} ${n(200 - m.chest * .1)} ${n(m.shY - 1 * u)}Z`, ln, 2.4 * u);
@@ -358,7 +359,7 @@
     // 옆에서 아우터가 가리는 범위(앞면의 coverFront와 같은 규칙). 신발·종아리 아래는 가리지 않는다
     const low = Math.max(end, m.ankleY - 55 * u), below = []; for (let y = end - 2 * u; y < 900; y += 12 * u) { const [q, f] = P(Math.min(y, m.ankleY)), g = Math.max(0, y - end) * (end > m.crotchY ? .34 : 1); below.push([y, Math.min(E[1] - g, q - 4 * u), Math.max(E[2] + g, f + 4 * u)]); }
     const cover = Object.assign([`M${n(200 - m.nk - 45 * u)} 0H${n(200 + m.nk + 45 * u)}V${n(m.neckY + 12 * u)}H${n(200 - m.nk - 45 * u)}Z`, slab([...ps, [end, E[1], E[2]]]), 'M' + below.map(p => pt([200 + p[2], p[0]])).join('L') + 'L' + below.map(p => pt([200 + p[1], p[0]])).reverse().join('L') + 'Z'], { end, far: [`M-60 ${n(low)}H460V900H-60Z`, 'M' + below.map(p => pt([200 + p[2] + 9 * u, p[0]])).join('L') + 'L' + below.map(p => pt([200 + p[1], p[0]])).reverse().join('L') + 'Z'] });
-    return { cover, defs: c.defs, main: t, sleeves: sl };
+    return { cover, defs: c.defs, main: t, hood, sleeves: sl };
   }
 
   // 옆에서 본 발(240 좌표). 앞 발목에서 발끝·바닥·뒤꿈치를 지나 뒤 발목까지. hi: 1 굽, 2 낮은 굽
@@ -439,7 +440,7 @@
 
   function sideView(m, o, opt) {
     const left = opt.view === 'left', P = profile(m), u = m.u, skin = m.b.skin, ln = tone(skin, -.26), get = (k, fn, ...a) => o[k] ? fn(m, P, fit(m, BY[o[k].id]), hexOf(o[k]), ...a) : {}, canTuck = opt.tucked && o.top && o.bottom;
-    const T = get('top', topSide, canTuck), D = get('dress', dressSide, left), B = get('bottom', bottomSide, left), O = get('outer', outerSide, !!(o.top || o.dress) && !opt.closed, left), ft = footSide(m, P, o), cov = K.innerCover(m, O, o), hide = g => K.coverIn(cov, g); ft.foot = K.inShoe(ft.foot, o.shoes, 48 * m.b.height * 4.15 * .152 / 200);
+    const T = get('top', topSide, canTuck, K.hoodOut(o)), D = get('dress', dressSide, left), B = get('bottom', bottomSide, left), O = get('outer', outerSide, !!(o.top || o.dress) && !opt.closed, left), ft = footSide(m, P, o), cov = K.innerCover(m, O, o), hide = g => K.coverIn(cov, g); ft.foot = K.inShoe(ft.foot, o.shoes, 48 * m.b.height * 4.15 * .152 / 200);
     const bIt = o.bottom && BY[o.bottom.id], slim = bIt && !bIt.d.skirt && bIt.d.k <= 8 && !bIt.d.len, over = ft.tall && slim, legEnd = ft.tall ? lerp(m.ankleY, m.kneeY, BY[o.shoes.id].d.shaft) + 20 * u : m.ankleY + 5 * u;
     const ys = (a, b, k) => Array.from({ length: k + 1 }, (_, j) => lerp(a, b, j / k)), body = (a, b, k, e = 0) => slab(ys(a, b, k).map(y => { const [q, f] = P(y); return [y, q - e, f + e]; }));
     const leg = F(body(m.hipY - 10 * u, legEnd, 12), skin, ln), nx = m.nk * .22, neck = F(`M${n(200 - m.nk * .92)} ${n(m.neckY + 4 * u)}L${n(200 - m.nk * .72 + nx)} ${n(m.headCy + 18 * m.headS)}H${n(200 + m.nk * .62 + nx)}L${n(200 + m.nk * .66)} ${n(m.neckY + 6 * u)}Z`, skin) + L(`M${n(200 - m.nk * .92)} ${n(m.neckY + 4 * u)}L${n(200 - m.nk * .72 + nx)} ${n(m.headCy + 18 * m.headS)}M${n(200 + m.nk * .62 + nx)} ${n(m.chinY - 4 * u)}L${n(200 + m.nk * .66)} ${n(m.neckY + 6 * u)}`, ln, 1.3);
@@ -449,6 +450,7 @@
     const key = O.sleeves ? fit(m, BY[o.outer.id]).d : o.top ? fit(m, BY[o.top.id]).d : o.dress ? BY[o.dress.id].d : { e: 0 }, drop = slv ? (m.arm * 1.22 + (key.layer ? 6 * .5 : key.e * .5 + (key.sw || 0) * .35) * u) * .94 : m.arm * 1.15, arm = F(tube(m, from, 1.01, t => lerp(lerp(m.arm * 1.12, m.arm * .72, from), m.arm * .72, t), drop, !from), skin, ln) + handS(m, drop);
     // 가려진 쪽 다리·신발은 골반 아래로 갈수록 조금 앞으로 나온다
     const far = (() => { const S = bIt && bIt.d.skirt; const t = 9 * u / (m.ankleY - m.hipY), id = 'vb' + (++clipId); return `<clipPath id="${id}"><rect x="-60" y="${n(m.hipY)}" width="520" height="600"/></clipPath><g transform="matrix(1 0 ${n(t * 1000) / 1000} 1 ${n(-t * m.hipY)} 0)" clip-path="url(#${id})">${leg}${ft.foot}${over ? '' : ft.shoe}${S ? '' : y0(B.main)}${y0(D.legs)}${over ? ft.shoe : ''}</g>`; })();
+    const pack = K.strapped(o), top = K.hoodOut(o) || (pack && !o.outer) ? y0(T.hood) : '';
     let near = '', behind = '', strap = '';
     if (o.bag) { const it = BY[o.bag.id], h = hexOf(o.bag), bl = lineOf(h), t = it.d.t, B = K.bagM(m, t), v = B.u, [ab, af] = P(m.armY), [hx, hy] = armS(m, 1, drop);
       if (K.PACK.includes(t)) { const x = 200 + ab - 6 * u, y = m.shY + 4 * u, z = m.hipY - 8 * u, w = (t === 'tacpack' ? 66 : 58) * u, ox = o.outer ? BY[o.outer.id].d.e * .6 * u : 0; behind = piece(`M${n(x + 14 * u - ox)} ${n(y)}Q${n(x - w * .5 - ox)} ${n(y - 6 * u)} ${n(x - w * .72 - ox)} ${n(y + 34 * u)}Q${n(x - w - ox)} ${n(lerp(y, z, .5))} ${n(x - w - ox)} ${n(z - 16 * u)}Q${n(x - w - ox)} ${n(z)} ${n(x - w * .7 - ox)} ${n(z)}H${n(x + 16 * u - ox)}Z`, { fill: h }, h, L(`M${n(x - w * .62 - ox)} ${n(y + 30 * u)}V${n(z)}`, bl, 1.4) + L(`M${n(x - w - 9 - ox)} ${n(lerp(y, z, .55))}H${n(x - w * .62 - ox)}`, bl, 1.4)); strap = L(`M${n(200 + ab * .5)} ${n(m.shY - 6 * u)}C${n(200 + af * .8)} ${n(m.shY - 2 * u)} ${n(200 + af * .9)} ${n(m.armY + 10 * u)} ${n(200 + ab * .7)} ${n(lerp(m.armY, m.waistY, .8))}`, bl, 12 * u) + L(`M${n(200 + ab * .5)} ${n(m.shY - 6 * u)}C${n(200 + af * .8)} ${n(m.shY - 2 * u)} ${n(200 + af * .9)} ${n(m.armY + 10 * u)} ${n(200 + ab * .7)} ${n(lerp(m.armY, m.waistY, .8))}`, h, 9.5 * u); }
@@ -459,7 +461,7 @@
       else { const g = tote(B, t, h, hx + (left ? 2 : 12) * u, hy + 24 * u); if (left) near = g; else behind = g; } }
     let nw = ''; if (o.neck) { const it = BY[o.neck.id], h = hexOf(o.neck), c = cloth(it, h), y = m.neckY, b = 200 - m.nk - 13 * u, f = 200 + m.nk + 11 * u, wr = WRAPS.includes(it.d.t) && K.wrapNeck(m, it, h, 'side', P); nw = wr ? `<defs>${wr.defs}</defs>` + wr.g : `<defs>${c.defs}</defs>` + piece(`M${n(200 + m.nk * .5)} ${n(y + 4 * u)}H${n(f - 2 * u)}L${n(200 + P(m.armY)[1] + 13 * u)} ${n(m.armY)}V${n(y + 143 * u)}h${n(-20 * u)}V${n(m.armY)}Z`, c, h) + piece(`M${n(b + 4 * u)} ${n(m.chinY - 4 * u)}Q200 ${n(m.chinY + 6 * u)} ${n(f - 2 * u)} ${n(m.chinY + 7 * u)}Q${n(f + 9 * u)} ${n(y + 8 * u)} ${n(f - 6 * u)} ${n(y + 24 * u)}Q200 ${n(y + 27 * u)} ${n(b + 2 * u)} ${n(y + 13 * u)}Q${n(b - 8 * u)} ${n(y)} ${n(b + 4 * u)} ${n(m.chinY - 4 * u)}Z`, c, h, L(`M${n(b)} ${n(y - 2 * u)}Q200 ${n(y + 12 * u)} ${n(f)} ${n(y + 6 * u)}`, lineOf(h), 1.3)); }
     const jw = o.jewel ? jewelSide(m, P, BY[o.jewel.id], hexOf(o.jewel)) : '', head = headSide(m, (o.ear ? `<g transform="translate(-3 13)">${K.EARS[BY[o.ear.id].d.t](hexOf(o.ear))}</g>` : '') + (o.hat ? hatSide(BY[o.hat.id], hexOf(o.hat)) : ''), o.glasses ? glassSide(BY[o.glasses.id], hexOf(o.glasses)) : '');
-    const g = [behind, K.coverIn(O.cover && [...O.cover, ...O.cover.far], far), leg, torso, !o.bottom && !o.dress && suitB, !o.top && !o.dress && suitT, ft.foot, over ? '' : ft.shoe, canTuck && hide(T.main), hide(B.main), over ? ft.shoe : '', !canTuck && hide(T.main), hide(D.main), jw, hide(y0(T.trim) + y0(D.trim)), O.main, strap, arm, o.outer && !BY[o.outer.id].d.novs ? '' : y0(T.sleeves) + y0(D.sleeves), O.sleeves, nw, head, near].filter(Boolean).join('');
+    const g = [behind, K.coverIn(O.cover && [...O.cover, ...O.cover.far], far), leg, torso, !o.bottom && !o.dress && suitB, !o.top && !o.dress && suitT, ft.foot, over ? '' : ft.shoe, canTuck && hide(T.main), hide(B.main), over ? ft.shoe : '', !canTuck && hide(T.main), hide(D.main), jw, hide(y0(T.trim) + (top ? '' : y0(T.hood)) + y0(D.trim)), O.main, pack ? '' : O.hood, strap, arm, o.outer && !BY[o.outer.id].d.novs ? '' : y0(T.sleeves) + y0(D.sleeves), O.sleeves, pack ? y0(O.hood) : '', top, nw, head, near].filter(Boolean).join('');
     return { defs: [T, D, B, O].map(x => y0(x.defs)).join(''), g: left ? `<g transform="translate(400 0) scale(-1 1)">${g}</g>` : g };
   }
 
