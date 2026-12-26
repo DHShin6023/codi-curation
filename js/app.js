@@ -78,7 +78,7 @@
     renderTabs(); renderGrid();
     const ks = SLOTS.filter(([k]) => o[k]);
     $('worn').innerHTML = ks.length ? ks.map(([k]) => `<button type="button" data-off="${k}" aria-label="${Engine.title(o[k])} 벗기"><span style="background:${COLORS[o[k].c][1]}"></span>${BY[o[k].id].name} ×</button>`).join('') : '<p>옷장에서 아이템을 눌러 입혀보세요.</p>';
-    $('undo').disabled = !undo.length; $('clear').disabled = $('save').disabled = !ks.length;
+    $('undo').disabled = !undo.length; $('clear').disabled = $('save').disabled = $('share').disabled = !ks.length;
     $('tuck').disabled = !(o.top && o.bottom); $('tuck').setAttribute('aria-pressed', st.tucked);
     $('close').disabled = !(o.outer && (o.top || o.dress)) || !!BY[o.outer.id].d.pull; $('close').setAttribute('aria-pressed', st.closed);
     $('looks-wrap').hidden = !st.looks.length;
@@ -87,9 +87,9 @@
   }
   function renderIdeas() {
     const fig = o => `<div class="fig">${Draw.figure(st.body, o, { tucked: st.tucked, closed: st.closed, vb: CARD_VB })}</div>`;
-    ideas = Engine.suggest(st.outfit, { seed, skirts: st.body.skirts, closet: st.closet, kid: st.body.height < 140 });
+    ideas = Engine.suggest(st.outfit, { seed, skirts: st.body.skirts, closet: st.closet, kid: st.body.height < 140, body: st.body });
     $('cards').innerHTML = `<article class="card">${fig(st.outfit)}<h3>지금 코디</h3><ul>${SLOTS.filter(([k]) => st.outfit[k]).map(([k]) => `<li>${Engine.title(st.outfit[k])}</li>`).join('')}</ul><button type="button" class="shop" data-shop="-1">이 코디 쇼핑하기</button></article>`
-      + ideas.map((x, i) => `<article class="card"><button type="button" class="try" data-idea="${i}" aria-label="${x.label} 코디 입어보기">${fig(x.outfit)}<span>눌러서 입어보기</span></button><h3>${x.label}</h3><p>${x.why}</p><ul>${x.swaps.map(s => `<li>${s}</li>`).join('')}</ul><button type="button" class="shop" data-shop="${i}">이 코디 쇼핑하기</button></article>`).join('');
+      + ideas.map((x, i) => `<article class="card"><button type="button" class="try" data-idea="${i}" aria-label="${x.label} 코디 입어보기">${fig(x.outfit)}<span>눌러서 입어보기</span></button><h3>${x.label}</h3><p>${x.why}</p>${x.tip ? `<p class="tip">${x.tip}</p>` : ''}<ul>${x.swaps.map(s => `<li>${s}</li>`).join('')}</ul><button type="button" class="shop" data-shop="${i}">이 코디 쇼핑하기</button></article>`).join('');
   }
 
   // 체형 입력창
@@ -127,10 +127,10 @@
     seed = 1; renderIdeas(); $('ideas').hidden = false; $('ideas').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('ideas').focus({ preventScroll: true });
   };
   $('again').onclick = () => { seed++; renderIdeas(); };
-  // 쇼핑하기: 아직 상품 연결 전. 코디의 아이템 목록까지만 보여준다
+  // 쇼핑하기: 아이템마다 쇼핑몰의 일반 검색 결과로 연결한다(제휴 링크 아님)
   function openShop(o) {
     const ks = SLOTS.filter(([k]) => o[k]);
-    $('shop-list').innerHTML = ks.map(([k]) => `<li>${Draw.thumb(BY[o[k].id], o[k].c, st.closet)}<div><small>${slotName(k, st.closet)}</small><strong>${Engine.title(o[k])}</strong></div><span class="soon">준비 중</span></li>`).join('');
+    $('shop-list').innerHTML = ks.map(([k]) => `<li>${Draw.thumb(BY[o[k].id], o[k].c, st.closet)}<div><small>${slotName(k, st.closet)}</small><strong>${Engine.title(o[k])}</strong></div><div class="go">${Share.malls(o[k], st.closet, st.body.height < 140).map(m => `<a href="${m.url}" target="_blank" rel="noopener noreferrer" aria-label="${Engine.title(o[k])} ${m.name}에서 찾기">${m.name}</a>`).join('')}</div></li>`).join('');
     $('shop-dialog').showModal(); $('shop-dialog').scrollTop = 0;
   }
   $('shop-dialog').onclick = e => { if (e.target === $('shop-dialog')) $('shop-dialog').close(); };
@@ -142,6 +142,26 @@
     img.onerror = () => toast('이미지를 만들지 못했어요.');
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
+  // 공유: 링크에는 옷만 담는다
+  const link = () => location.href.split('#')[0] + Share.encode(st.outfit, st.tucked, st.closed);
+  const copy = () => { const no = () => prompt('아래 링크를 복사해 주세요.', link()); if (!navigator.clipboard) return no(); navigator.clipboard.writeText(link()).then(() => { $('share-dialog').close(); toast('링크를 복사했어요.'); }, no); };
+  $('share').onclick = () => { $('share-go').hidden = !navigator.share; $('share-dialog').showModal(); };
+  $('share-go').onclick = () => navigator.share({ title: '코디 큐레이션', text: '내가 고른 코디예요. 내 체형에 입혀보세요.', url: link() }).then(() => $('share-dialog').close(), e => { if (e.name !== 'AbortError') copy(); });
+  $('share-copy').onclick = copy; $('share-close').onclick = () => $('share-dialog').close();
+  $('share-dialog').onclick = e => { if (e.target === $('share-dialog')) $('share-dialog').close(); };
+  function openLink() { // 공유받은 링크: 입던 코디는 되돌리기로 돌아갈 수 있게 남긴다
+    const s = Share.decode(location.hash); if (!s) return; history.replaceState(null, '', location.pathname + location.search);
+    for (const k in s.outfit) if (!fits(BY[s.outfit[k].id], st.body)) delete s.outfit[k];
+    if (!Object.keys(s.outfit).length) return toast('이 링크의 코디를 불러오지 못했어요.');
+    st.closed = s.closed; change(s.outfit, s.tucked); toast('공유받은 코디를 입혔어요.');
+  }
+  addEventListener('hashchange', openLink);
+  $('wipe').onclick = () => {
+    if (!confirm('체형과 저장한 코디를 이 기기에서 모두 지울까요? 되살릴 수 없어요.')) return;
+    try { localStorage.removeItem(KEY); } catch (e) { return toast('이 브라우저에서는 지울 수 없어요.'); }
+    location.reload();
+  };
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { /* 오프라인 기능만 빠진다 */ });
   small.addEventListener('change', render);
-  render(); if (!st.set) openBody();
+  render(); openLink(); if (!st.set) openBody();
 })();

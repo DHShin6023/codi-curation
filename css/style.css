@@ -79,7 +79,8 @@ h2 { margin:0; font-size:clamp(22px,2.4vw,32px); font-weight:800; line-height:1.
 #shop-list div { flex:1; }
 #shop-list small { display:block; color:var(--muted); font-size:13px; }
 #shop-list strong { font-weight:600; font-size:15px; line-height:1.35; display:block; }
-.soon { flex:none; color:var(--muted); background:var(--tile); border-radius:14px; padding:3px 10px; font-size:13px; }
+#shop-list .go { flex:none; display:flex; flex-direction:column; gap:6px; }
+#shop-list .go a { display:grid; place-items:center; min-height:44px; padding:0 14px; border:1px solid var(--blue); border-radius:8px; color:var(--blue); font-size:14px; font-weight:700; text-decoration:none; }
 #shop-dialog .note { margin:6px 0 0; }
 #shop-dialog .primary { width:100%; }
 .note { color:var(--muted); font-size:14px; }
@@ -111,6 +112,13 @@ input[type=number] { width:100%; min-height:48px; padding:0 12px; margin-top:4px
 .check { display:flex; align-items:center; gap:10px; min-height:44px; }
 .check input { width:22px; height:22px; accent-color:var(--blue); }
 #body-form .note { margin:0; }
+
+#share-dialog { width:min(420px,calc(100vw - 24px)); }
+#share-dialog button { width:100%; margin-top:10px; }
+.row2.small { align-items:center; } .row2.small > * { font-size:14px; } .row2.small a { display:grid; place-items:center; min-height:44px; color:var(--muted); }
+.card .tip { font-size:14px; background:var(--tile); border-radius:8px; padding:8px 10px; margin:8px 0 0; }
+footer { padding:22px 20px calc(22px + env(safe-area-inset-bottom)); text-align:center; font-size:14px; } footer a { color:var(--muted); display:inline-block; padding:10px; }
+.doc { max-width:680px; margin:0 auto; padding:calc(24px + env(safe-area-inset-top)) 20px 60px; } .doc h2 { font-size:20px; margin:30px 0 8px; } .doc h1 { margin:14px 0; } .doc li { margin:6px 0; } .doc a { color:var(--blue); display:inline-block; padding:8px 0; }
 
 #toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%); margin:0; background:var(--ink); color:#fff; padding:10px 18px; border-radius:22px; font-size:15px; opacity:0; pointer-events:none; transition:opacity .2s; max-width:90vw; }
 #toast.on { opacity:1; }

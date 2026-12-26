@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>코디 큐레이션</title>
 <meta name="description" content="내 체형의 전신상에 옷을 입혀보고, 어울리는 코디 3가지를 제안받는 서비스">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="코디 큐레이션">
+<meta property="og:title" content="코디 큐레이션">
+<meta property="og:description" content="내 체형에 옷을 입혀보고, 어울리는 코디 3가지를 받아보세요.">
+<meta property="og:url" content="https://dhshin6023.github.io/codi-curation/">
+<meta property="og:image" content="https://dhshin6023.github.io/codi-curation/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3cd5a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +24,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -32,6 +42,7 @@
       <button type="button" id="tuck" aria-pressed="false">상의 넣어 입기</button>
       <button type="button" id="close" aria-pressed="false">아우터 여미기</button>
       <button type="button" id="save">저장</button>
+      <button type="button" id="share">공유</button>
       <button type="button" id="png">이미지로 받기</button>
     </div>
   </section>
@@ -73,24 +84,34 @@
     </div>
     <div id="segs"></div>
     <label class="check"><input id="skirts" type="checkbox"> 제안에 치마·원피스·펌프스류 포함</label>
-    <p class="note">입력한 정보는 이 기기에만 저장되고 서버로 보내지 않습니다. 그림은 비율을 참고한 것으로 실제 치수나 핏과 다를 수 있습니다.</p>
     <button type="submit" class="primary">적용</button>
+    <p class="note">키, 몸무게, 체형은 이 기기에만 저장돼요. 서버로 보내지 않아요. 「내 정보 지우기」를 누르거나 브라우저 데이터를 삭제하면 지워져요. 아이 체형은 보호자가 입력해 주세요. 그림은 비율을 참고한 것으로 실제 치수나 핏과 다를 수 있어요.</p>
+    <div class="row2 small"><button type="button" id="wipe">내 정보 지우기</button><a href="privacy.html">개인정보 안내</a></div>
   </form>
 </dialog>
 <dialog id="shop-dialog" aria-labelledby="shop-title">
   <form method="dialog">
     <h2 id="shop-title">이 코디 쇼핑하기</h2>
-    <p class="note">쇼핑 기능은 준비 중이에요. 문을 열면 아래 아이템마다 실제 상품을 보여드릴게요.</p>
+    <p class="note">아이템마다 비슷한 상품을 찾아볼 수 있어요. 누르면 새 창에서 쇼핑몰 검색 결과가 열려요.</p>
     <ul id="shop-list"></ul>
     <button type="submit" class="primary">닫기</button>
   </form>
 </dialog>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <h2 id="share-title">이 코디 공유하기</h2>
+  <p class="note">링크에는 옷의 종류와 색만 담겨요. 키, 몸무게, 체형은 들어가지 않아요. 받은 사람은 자기 체형에 입혀 볼 수 있어요. 카카오톡으로 보내면 링크가 카카오 서버를 거쳐요.</p>
+  <button type="button" id="share-go" class="primary">카카오톡 등으로 보내기</button>
+  <button type="button" id="share-copy">링크 복사</button>
+  <button type="button" id="share-close">닫기</button>
+</dialog>
+<footer><a href="privacy.html">개인정보 안내</a></footer>
 <p id="toast" role="status" aria-live="polite"></p>
 <script src="js/body.js"></script>
 <script src="js/items.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/views.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/share.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

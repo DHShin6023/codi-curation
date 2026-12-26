@@ -76,6 +76,27 @@
     twist:  { label: '의외의 변주', min: 3, max: 8 }
   };
 
+  // 체형 규칙: 고른 체형에 맞는 옷이면 점수를 더하고, 이유로 쓸 문장을 함께 돌려준다. 보통 체형과 아이는 해당 없음
+  function bodyHits(o, b) {
+    const hits = []; if (!b || b.height < 140) return hits;
+    const male = b.frame === 'm', low = b.leg < 0 || (b.leg <= 0 && b.height < (male ? 168 : 158)), tall = b.leg > 0 || (b.leg >= 0 && b.height >= (male ? 181 : 170));
+    const it = k => o[k] && BY[o[k].id], name = k => it(k).name, add = (ks, s, tip) => hits.push({ ks, s, tip }), T = it('top'), O = it('outer'), B = it('bottom'), D = it('dress'), S = it('shoes');
+    if (low) {
+      if (O) O.d.long > .3 ? add(['outer'], -1.2) : !O.d.long && O.d.len <= 1.06 && add(['outer'], 1, `짧은 기장의 ${josa(name('outer'), '이', '가')} 다리를 길어 보이게 해요.`);
+      if (B && S && !B.d.skirt && (B.d.len || 1) > .8 && Math.abs(HSL[o.bottom.c].l - HSL[o.shoes.c].l) < .12) add(['bottom', 'shoes'], .9, '바지와 신발의 밝기를 맞춰 다리가 길게 이어져 보여요.');
+    }
+    if (tall && O && O.d.long >= .3) add(['outer'], 1, `긴 기장의 ${josa(name('outer'), '이', '가')} 큰 키와 잘 어울려요.`);
+    if (b.belly > 0) {
+      if (T) T.v === 1 ? add(['top'], -1.3) : T.d.len >= .95 && add(['top'], .9, `품이 여유로운 ${josa(name('top'), '이', '가')} 허리선을 편안하게 해줘요.`);
+      if (D) D.v === 1 ? add(['dress'], -1.3) : add(['dress'], .7, `품이 여유로운 ${josa(name('dress'), '이', '가')} 허리선을 편안하게 해줘요.`);
+    }
+    if (b.hip > 0 && B) B.v === 1 ? add(['bottom'], -1.3) : (B.v === 3 || B.d.flare >= 14) && add(['bottom'], 1, `통이 넉넉한 ${josa(name('bottom'), '이', '가')} 골반에서 자연스럽게 떨어져요.`);
+    const k = T ? 'top' : 'dress', N = T || D;
+    if (b.shoulder > 0) { if (N && ['v', 'open'].includes(N.d.neck)) add([k], .9, `목선이 트인 ${josa(name(k), '이', '가')} 넓은 어깨와 균형을 맞춰줘요.`); if (N && N.d.puff) add([k], -1.2); }
+    if (b.shoulder < 0) { if (O && ['notch', 'peak'].includes(O.d.col)) add(['outer'], 1, `깃이 각진 ${josa(name('outer'), '이', '가')} 어깨선을 또렷하게 잡아줘요.`); else if (N && N.d.puff) add([k], .9, `소매가 풍성한 ${josa(name(k), '이', '가')} 어깨선을 살려줘요.`); }
+    return hits;
+  }
+
   function suggest(o, opt = {}) {
     if (!isReady(o)) return [];
     const r = rng((opt.seed || 1) * 7919), base = profile(o), out = [];
@@ -105,18 +126,20 @@
         if (out.some(x => diff(x.outfit, c).filter(k => MAIN.includes(k)).length < (solo ? 1 : 2) && kind !== 'near')) continue;
         if (kind !== 'near' && !solo && MAIN.filter(k => k !== 'shoes' && o[k] && c[k] && o[k].id !== c[k].id).length < 1) continue; // 색만 바꾼 건 확장이 아니다
         if (kind === 'twist' && o.outer && c.outer.id === o.outer.id) continue;
-        const p = profile(c); let s = harmony(c) + r() * 1.2;
+        const p = profile(c); let s = harmony(c) + r() * 1.2; for (const h of bodyHits(c, opt.body)) s += h.s * 1.5;
         s -= Math.max(0, Math.abs(p.warm - base.warm) - (o.outer ? 0 : 1)) * 1.8;
         if (kind === 'near') { s -= Math.abs(p.formal - base.formal) * 3; s += (p.style === base.style ? 1.5 : 0) - (nd < 2 ? .8 : 0); if (d.every(k => !MAIN.includes(k))) s -= 1.5; for (const k of d) if (o[k] && c[k]) s -= gap(o[k], c[k]) * 1.5; }
         if (kind === 'expand') { s -= Math.abs(p.formal - (base.formal + dir * 1.1)) * 3; }
         if (kind === 'twist') { s += p.style !== base.style ? 2.5 : 0; if (out[1] && p.style === out[1].profile.style) s -= 3; const fresh = p.accents.filter(a => !base.accents.includes(a)).length; s += fresh === 1 ? 2 : fresh ? 0 : -1.5; }
         if (s > bs) { bs = s; best = { kind, anchor, label: plan.label, outfit: c, profile: p, changed: d }; }
       }
-      if (best) out.push(Object.assign(best, explain(o, best, base, anchor, opt.closet)));
+      if (best) out.push(Object.assign(best, explain(o, best, base, anchor, opt.closet), { tip: tipOf(best, opt.body) }));
     }
     return out;
   }
 
+  // 체형 이유는 이번 제안에서 실제로 바뀐 옷에 대해서만 말한다
+  const tipOf = (x, b) => (bodyHits(x.outfit, b).filter(h => h.tip && h.ks.some(k => x.changed.includes(k))).sort((p, q) => q.s - p.s)[0] || { tip: '' }).tip;
   const last = w => (w.charCodeAt(w.length - 1) - 0xAC00) % 28;
   const josa = (w, a, b) => w + (/[가-힣]$/.test(w) ? (last(w) ? a : b) : b);
   const ro = w => w + (/[가-힣]$/.test(w) && last(w) && last(w) !== 8 ? '으로' : '로');
@@ -138,6 +161,6 @@
     return { styleName: to, why, swaps };
   }
 
-  const api = { suggest, harmony, profile, isReady, diff, title, josa, ro, anchorOf };
+  const api = { suggest, bodyHits, harmony, profile, isReady, diff, title, josa, ro, anchorOf };
   if (node) module.exports = api; else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

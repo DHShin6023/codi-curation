@@ -158,3 +158,30 @@ test('웹앱 설정: 매니페스트와 화면이 가리키는 아이콘 파일�
   for (const i of M.icons) assert.equal(w(i.src), parseInt(i.sizes), i.src);
   assert.match(html, /rel="manifest"/); assert.match(html, /rel="apple-touch-icon" href="icons\/apple-touch-icon.png"/); assert.equal(w('icons/apple-touch-icon.png'), 180); assert.ok(fs.existsSync(path.join(R, 'icons/icon.svg')));
 });
+const Share = require('../js/share.js'), fs = require('node:fs'), path = require('node:path'), at = f => path.join(__dirname, '..', f);
+test('공유 링크: 모든 아이템·색이 그대로 돌아오고, 체형이 들어가지 않으며, 고친 링크는 걸러진다', () => {
+  for (const i of ITEMS) for (const c of i.c) { const o = { [i.slot]: { id: i.id, c } }, h = Share.encode(o, true, false); assert.deepEqual(Share.decode(h), { outfit: o, tucked: true, closed: false }, i.id); assert.equal(encodeURI(h), h); }
+  const h = Share.encode({ top: { id: 'tee', c: 'white', height: 181 }, bottom: { id: 'jeans', c: 'denim' }, body: { height: 181, weight: 85 } }, false, true);
+  assert.equal(h, '#look=jeans.denim_tee.white&z=1'); assert.equal(Share.encode({}), '');
+  assert.equal(Share.decode('#look=<img src=x>'), null); assert.equal(Share.decode(''), null); assert.equal(Share.decode('#look=' + 'a'.repeat(700)), null);
+  assert.deepEqual(Share.decode('#look=tee.nocolor_constructor.x___proto__.x').outfit, {});
+  assert.deepEqual(Object.keys(Share.decode('#look=tee.white_floral.navy').outfit), ['dress']);
+});
+test('쇼핑 검색: 모든 아이템이 두 쇼핑몰로 연결되고 검색어에 색과 이름이 들어간다', () => {
+  for (const i of ITEMS) for (const m of Share.malls({ id: i.id, c: i.c[0] }, 'm', false)) { const u = new URL(m.url), q = u.searchParams.get('keyword') || u.searchParams.get('query'); assert.equal(u.protocol, 'https:'); assert.ok(q.startsWith('남성 ' + COLORS[i.c[0]][0] + ' '), q); assert.doesNotMatch(q, /[+/·()]|undefined/); }
+  assert.ok(Share.words({ id: 'tee', c: 'white' }, 'f', true).startsWith('아동 '));
+});
+test('체형 규칙: 보통 체형은 제안이 그대로고, 고른 체형에 맞는 옷이 더 자주 나오며, 이유는 바뀐 옷만 말한다', () => {
+  const o = { top: { id: 'tee', c: 'white' }, bottom: { id: 'jeans', c: 'denim' }, outer: { id: 'cardigan', c: 'navy' }, shoes: { id: 'sneakers', c: 'white' } }, coat = { top: { id: 'turtle', c: 'black' }, bottom: { id: 'slacks', c: 'gray' }, outer: { id: 'coat', c: 'camel' }, shoes: { id: 'derby', c: 'black' } }, body = x => normalize({ frame: 'm', height: 175, weight: 72, ...x });
+  const strip = r => r.map(x => x.outfit), run = (b, n = 5) => [o, coat].flatMap(w => Array.from({ length: n }, (_, s) => E.suggest(w, { seed: s + 1, closet: 'm', body: b })).flat());
+  assert.deepEqual(strip(run(body({}), 3)), strip(run(undefined, 3))); assert.deepEqual(strip(run(body({ height: 120, weight: 24, belly: 1 }), 3)), strip(run(undefined, 3)));
+  const good = (rs, b) => rs.reduce((n, x) => n + E.bodyHits(x.outfit, b).reduce((a, h) => a + h.s, 0), 0), plain = run(undefined);
+  for (const x of [{ height: 160 }, { leg: 1 }, { belly: 1 }, { hip: 1 }, { shoulder: 1 }, { shoulder: -1 }]) { const b = body(x), r = run(b); assert.equal(r.length, 30); assert.ok(good(r, b) > good(plain, b), JSON.stringify(x));
+    for (const s of r) if (s.tip) assert.ok(E.bodyHits(s.outfit, b).some(h => h.tip === s.tip && h.ks.some(k => s.changed.includes(k)))); assert.ok(r.some(s => s.tip), JSON.stringify(x)); }
+});
+test('오프라인·미리보기: 화면이 쓰는 파일이 모두 저장 목록에 있고 실제로 있다', () => {
+  const html = fs.readFileSync(at('index.html'), 'utf8'), sw = fs.readFileSync(at('sw.js'), 'utf8'), files = eval(sw.match(/FILES = (\[[^\]]+\])/)[1]);
+  for (const [, f] of html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+|[\w-]+\.(?:html|webmanifest))"/g)) assert.ok(files.includes(f), f);
+  for (const f of files) assert.ok(fs.existsSync(at(f)), f);
+  const og = html.match(/og:image" content="https:\/\/[^"]*?\/codi-curation\/([^"]+)"/)[1], png = fs.readFileSync(at(og)); assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
