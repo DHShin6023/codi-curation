@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>코디 큐레이션</title>
+<meta name="description" content="내 체형의 전신상에 옷을 입혀보고, 어울리는 코디 3가지를 제안받는 서비스">
+<meta name="theme-color" content="#f3cd5a">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="room">
+  <section class="stage" aria-label="전신상">
+    <header>
+      <h1>코디 큐레이션</h1>
+      <button type="button" id="open-body" class="pill"></button>
+    </header>
+    <div id="figure" title="좌우로 끌면 돌아갑니다"></div>
+    <div id="views" role="group" aria-label="보는 방향"></div>
+    <div class="tools" role="group" aria-label="코디 도구">
+      <button type="button" id="undo">되돌리기</button>
+      <button type="button" id="clear">모두 벗기</button>
+      <button type="button" id="tuck" aria-pressed="false">상의 넣어 입기</button>
+      <button type="button" id="close" aria-pressed="false">아우터 여미기</button>
+      <button type="button" id="save">저장</button>
+      <button type="button" id="png">이미지로 받기</button>
+    </div>
+  </section>
+
+  <section class="closet" aria-label="옷장">
+    <div id="closets" role="group" aria-label="옷장 선택"></div>
+    <nav id="tabs" aria-label="카테고리"></nav>
+    <div id="subs" role="group" aria-label="1단계 분류" hidden></div>
+    <div id="leaves" role="group" aria-label="2단계 분류" hidden></div>
+    <div id="grid"></div>
+    <div class="bar">
+      <div id="worn" aria-label="지금 입은 아이템"></div>
+      <button type="button" id="finish">코디 완성하고 제안 받기</button>
+    </div>
+  </section>
+</main>
+
+<section id="ideas" hidden tabindex="-1" aria-labelledby="ideas-title">
+  <div class="ideas-head">
+    <h2 id="ideas-title">이 코디에서 이어지는 3가지</h2>
+    <button type="button" id="again">다른 제안 보기</button>
+  </div>
+  <div id="cards"></div>
+  <p class="note">색, 격식, 계절감, 스타일 규칙으로 고른 제안입니다. 정답이 아니라 참고용 아이디어로 봐주세요.</p>
+</section>
+
+<section id="looks-wrap" hidden aria-labelledby="looks-title">
+  <h2 id="looks-title">저장한 코디</h2>
+  <div id="looks"></div>
+</section>
+
+<dialog id="body-dialog" aria-labelledby="body-title">
+  <form method="dialog" id="body-form">
+    <h2 id="body-title">내 체형</h2>
+    <div class="presets" id="presets" role="group" aria-label="빠른 선택"></div>
+    <div class="row2">
+      <label>키 (cm)<input id="height" type="number" inputmode="decimal" min="95" max="200" step="0.1" required></label>
+      <label>몸무게 (kg)<input id="weight" type="number" inputmode="decimal" min="12" max="150" step="0.1" required></label>
+    </div>
+    <div id="segs"></div>
+    <label class="check"><input id="skirts" type="checkbox"> 제안에 치마·원피스·펌프스류 포함</label>
+    <p class="note">입력한 정보는 이 기기에만 저장되고 서버로 보내지 않습니다. 그림은 비율을 참고한 것으로 실제 치수나 핏과 다를 수 있습니다.</p>
+    <button type="submit" class="primary">적용</button>
+  </form>
+</dialog>
+<dialog id="shop-dialog" aria-labelledby="shop-title">
+  <form method="dialog">
+    <h2 id="shop-title">이 코디 쇼핑하기</h2>
+    <p class="note">쇼핑 기능은 준비 중이에요. 문을 열면 아래 아이템마다 실제 상품을 보여드릴게요.</p>
+    <ul id="shop-list"></ul>
+    <button type="submit" class="primary">닫기</button>
+  </form>
+</dialog>
+<p id="toast" role="status" aria-live="polite"></p>
+<script src="js/body.js"></script>
+<script src="js/items.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/views.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
