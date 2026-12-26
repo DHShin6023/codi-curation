@@ -77,6 +77,7 @@
     if (p === 'knit') return P(5, 6, `<path d="M.5 1l2 3l2-3" fill="none" stroke="${ln}" stroke-width=".8" opacity=".38"/>`);
     if (p === 'fleece') return P(11, 11, `<path d="M2 3q2-2 4 0M7 8q2-2 3 0M1 9q1-1 2 0" fill="none" stroke="${ln}" stroke-width="1.1" opacity=".45" stroke-linecap="round"/>`);
     if (p === 'cable') return P(34, 22, `<path d="M3 0V22M31 0V22" stroke="${ln}" stroke-width="1.4" opacity=".55"/><path d="M11 0C11 8 23 14 23 22M23 0C23 5 20 7 18.5 9M15.5 13C13 15 11 18 11 22" fill="none" stroke="${ln}" stroke-width="2" opacity=".75"/><path d="M8 0V22M26 0V22" stroke="#fff" stroke-width="1.4" opacity=".2"/>`);
+    if (p === 'wool') { const a = tone(hex, dk ? .22 : -.2), b = tone(hex, dk ? -.3 : .25); return P(13, 12, `<path d="M1 2l2.4 .9M7 1l1.8 1.5M10.500 5l1.900 -.8M4 6.500l2 1M.8 9.500l1.800 -.9M8 10l2.300 .6" stroke="${a}" stroke-width=".9" opacity=".75" stroke-linecap="round"/><path d="M4.500 3.800l1.600 -.6M9 7.500l1.500 .7M3 10.800l1.500 .3" stroke="${b}" stroke-width=".9" opacity=".6" stroke-linecap="round"/>`); } // 멜톤 울: 짧은 보풀결
     if (p === 'ribknit') return P(5, 8, `<path d="M1 0V8" stroke="${ln}" stroke-width="1.1" opacity=".5"/>`);
     if (p === 'waffle') return P(6, 6, `<path d="M0 .5H6M.5 0V6" stroke="${ln}" stroke-width=".9" opacity=".28"/>`);
     if (p === 'cord') return P(6, 8, `<path d="M1 0V8" stroke="${tone(hex, -.3)}" stroke-width="1.7" opacity=".7"/><path d="M4 0V8" stroke="#fff" stroke-width="1.3" opacity=".16"/>`);

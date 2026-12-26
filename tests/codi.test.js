@@ -131,6 +131,10 @@ test('후드티: 후드 없는 아우터를 입으면 앞·옆·뒤 모두 후�
     if (bag === 'backpack' && view === 'back') assert.ok(at > s.lastIndexOf(`fill="${hex(o.bag.c)}"`), name + ' 배낭에 가림');
   }
 });
+test('울 스타디움 점퍼: 남녀 블루종 칸에 있고 소매가 몸통과 같은 원단이다', () => {
+  const w = BY.woolvarsity; for (const g of ['m', 'f']) assert.equal(place(w, g), 'blouson.blouson'); assert.ok(!w.d.slc && BY.varsity.d.slc);
+  for (const view of ['front', 'right', 'back', 'left']) { const s = Draw.figure({ frame: 'm', height: 181, weight: 85 }, { outer: { id: 'woolvarsity', c: 'navy' } }, { view }), id = s.match(/<pattern id="(p\d+)"/)[1]; assert.ok(s.split(`url(#${id})`).length > (view === 'front' || view === 'back' ? 3 : 2), view); }
+});
 test('레더 스니커즈: 장식 없이 단순하다(점선 스티치·통기 구멍 없음)', () => {
   const s = Draw.thumb(BY.sneakers, 'white'); assert.doesNotMatch(s, /stroke-dasharray/); assert.ok((s.match(/<circle/g) || []).length === 0);
 });
