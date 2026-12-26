@@ -554,7 +554,7 @@
     const d = it.d, u = m.u, e = d.e * u, ln = lineOf(hex), has = k => (d.x || []).includes(k), X = (s, v) => n(200 + s * v);
     // 소매 위 디테일
     const sh = d.slc || hex, sc = d.slc ? { fill: d.slc, defs: '' } : has('vestcolor') ? c : c;
-    const opt = { rib: d.ribc, stripe: has('varsity') ? (s, at) => { const a = at(1.02, 1.6), b = at(1.02, -1.6); return L(`M${pt(a)}L${pt(b)}`, FUR, 2.8 * u); } : null,
+    const opt = { rib: d.ribc || hex, stripe: has('varsity') ? (s, at) => { const a = at(1.02, 1.6), b = at(1.02, -1.6); return L(`M${pt(a)}L${pt(b)}`, FUR, 2.8 * u); } : null,
       sleeve: (s, at) => { let g = ''; const quad = (t0, t1, k0, k1, f, st = ln) => F(`M${pt(at(t0, k0))}L${pt(at(t0, k1))}L${pt(at(t1, k1))}L${pt(at(t1, k0))}Z`, f, st);
         if (has('armzip') && s === near) { g += quad(.26, .43, -.35, .62, tone(hex, -.06)); const a = at(.28, -.2), b = at(.38, .5); g += L(`M${pt(a)}L${pt(b)}`, '#c9ccd1', 3 * u) + L(`M${pt(at(.31, -.15))}l${n(2 * u)} ${n(12 * u)}M${pt(at(.31, .1))}l${n(2 * u)} ${n(11 * u)}`, ln, 1.3) + L(`M${pt(a)}l${n(-1 * u)} ${n(9 * u)}`, '#c0392b', 2.6 * u); }
         if (has('strap')) g += quad(.85, .9, -1.2, 1.2, tone(hex, -.1));

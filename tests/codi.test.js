@@ -135,6 +135,10 @@ test('울 스타디움 점퍼: 남녀 블루종 칸에 있고 소매가 몸통�
   const w = BY.woolvarsity; for (const g of ['m', 'f']) assert.equal(place(w, g), 'blouson.blouson'); assert.ok(!w.d.slc && BY.varsity.d.slc);
   for (const view of ['front', 'right', 'back', 'left']) { const s = Draw.figure({ frame: 'm', height: 181, weight: 85 }, { outer: { id: 'woolvarsity', c: 'navy' } }, { view }), id = s.match(/<pattern id="(p\d+)"/)[1]; assert.ok(s.split(`url(#${id})`).length > (view === 'front' || view === 'back' ? 3 : 2), view); }
 });
+test('스타디움 점퍼: 소매 끝 시보리가 앞·옆·뒤와 옷장 그림 모두 몸판 색이다', () => {
+  const w = BY.varsity, rib = h => `height="8" fill="${Draw.tone(h, -.07)}"`; // 시보리 골지 무늬의 바탕색
+  for (const c of w.c) for (const s of [Draw.thumb(w, c), ...['front', 'right', 'back', 'left'].map(view => Draw.figure({ frame: 'm', height: 181, weight: 85 }, { outer: { id: 'varsity', c } }, { view }))]) { assert.ok(s.includes(rib(COLORS[c][1])), c); assert.ok(!s.includes(rib(w.d.slc)), c); }
+});
 test('레더 스니커즈: 장식 없이 단순하다(점선 스티치·통기 구멍 없음)', () => {
   const s = Draw.thumb(BY.sneakers, 'white'); assert.doesNotMatch(s, /stroke-dasharray/); assert.ok((s.match(/<circle/g) || []).length === 0);
 });
